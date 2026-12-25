@@ -1,0 +1,2 @@
+# The copyright holders of BLUMEN Sans
+lean-cmd (https://github.com/lean-cmd)
