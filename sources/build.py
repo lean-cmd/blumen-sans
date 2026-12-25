@@ -11,7 +11,7 @@ from fontTools.ttLib import TTFont
 import letters
 from letters import Caps, CAP
 
-VERSION = (1, 0)
+VERSION = (1, 1)
 URL = "https://github.com/lean-cmd/blumen-sans"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../fonts")
 WIDE, NARROW = .98, .85

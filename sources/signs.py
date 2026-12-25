@@ -5,6 +5,8 @@ import pathops
 import letters
 from pen import Draw, ROUND
 
+LOWCOLON = "\ue000"                                    # only a name inside this code: the glyph is colon.low and has no character of its own
+
 
 def signs(st, C=letters.CAP):
     V, H = st.v / 2, st.h / 2; g = st.grid; P = (lambda n: round(n / g) * g) if g else round
@@ -74,7 +76,9 @@ def signs(st, C=letters.CAP):
     for ch, n in (("-", 230), ("–", 380), ("—", 640)): d = G(ch, W(n), .55, .55); d.stroke([(0, line), (W(n), line)])
     d = G("_", W(430), 0, 0); d.stroke([(0, -C * .14), (W(430), -C * .14)])
     d = G(".", 2 * r, .5, .5); d.dot(r, r, r)
-    d = G(":", 2 * r, .5, .5); d.dot(r, r, r); d.dot(r, C * .68 if not g else 14 * g, r)
+    cd = alt(":", 160) if not g else alt(":e", 4) * g       # colon: centred on the numbers and capitals, so it sits in the middle of a time
+    d = G(":", 2 * r, .5, .5); [d.dot(r, half + s * cd, r) for s in (-1, 1)]
+    d = G(LOWCOLON, 2 * r, .5, .5); d.dot(r, r, r); d.dot(r, C * .68 if not g else 14 * g, r)      # after small caps: on the base line, no higher than they are
     d = G("·", 2 * r, .3, .3); d.dot(r, half, r)
     d = G("•", P(190), .4, .4); d.dot(P(190) / 2, half, 95) if not g else d.dot(2.5 * g, 9.5 * g, 88)
     s3 = P(2 * r + 85); d = G("…", 2 * s3 + 2 * r, .5, .5); [d.dot(r + i * s3, r, r) for i in range(3)]

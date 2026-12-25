@@ -559,12 +559,12 @@ def build(st, path, info=None):
             p.draw(g.getPen()); g.width = adv
     side, rules, paths, adv_, marks = {}, [], {}, {}, {}
     if st.signs:
-        from signs import signs
+        from signs import signs, LOWCOLON
         for ch, (p, adv) in signs(st).items():
-            key = NAMES.get(ch) or UV2AGL.get(ord(ch), f"uni{ord(ch):04X}"); marks[key] = (*sides(p, adv, CAP), False, ch); paths[key], adv_[key] = p, adv
+            key = NAMES.get(ch) or ("colon.low" if ch == LOWCOLON else UV2AGL.get(ord(ch), f"uni{ord(ch):04X}")); marks[key] = (*sides(p, adv, CAP), False, ch); paths[key], adv_[key] = p, adv
             if ch in ".:-": g = u[key]; g.clearContours()
-            else: g = u.newGlyph(UV2AGL.get(ord(ch), f"uni{ord(ch):04X}"))
-            g.unicodes = [ord(ch)]; p.draw(g.getPen()); g.width = adv
+            else: g = u.newGlyph(key)
+            g.unicodes = [ord(ch)] if ch != LOWCOLON else []; p.draw(g.getPen()); g.width = adv
         for ch, base in (("ß", "S.sc"), ("ẞ", "S")):   # double s, as the small caps ask for
             g = u.newGlyph("germandbls" if ch == "ß" else "uni1E9E"); g.unicodes = [ord(ch)]; pen = g.getPen(); src = u[base]
             pen.addComponent(base, (1, 0, 0, 1, 0, 0)); pen.addComponent(base, (1, 0, 0, 1, src.width, 0)); g.width = 2 * src.width
@@ -589,6 +589,8 @@ def build(st, path, info=None):
                     if key not in high: high[key] = sides(paths[key], adv_[key], 950, 40)
                 a_, b_ = high[x][1], high[y][0]; close = [m + o for i_, m in enumerate(a_) if m is not None for o in b_[max(0, i_ - 1):i_ + 2] if o is not None]
                 v = max(v, (st.alt.get("udot", 34) if not st.grid else 34) - min(close, default=300))
+            if not st.grid and (cx.isdigit() and cy == ":" or cx == ":" and cy.isdigit()):      # times: the arms of 4 and 7 keep a clear gap to the dots
+                v = max(v, 60 - min(n for n in R_ if n is not None) - min(n for n in L if n is not None))
             if st.grid and cy == "°" and cx.isdigit(): v += st.grid      # the degree belongs to the C, not to the number
             if st.grid and cx == "°" and cy.isalpha(): v -= st.grid
             if st.grid and cx == "Q" and cy in ")]}": v = st.grid      # the tail stays clear of the bracket
@@ -597,7 +599,9 @@ def build(st, path, info=None):
                 while any((r_, c_ + n + e_) in a for r, c in b for r_, c_ in ((r - 1, c), (r, c), (r + 1, c)) for e_ in (-1, 0, 1)): n += 1; v += g
             if abs(v) > 3: rules.append(f"pos {x} {y} {v};")
     for a, b, n in SPACES: rules.append(f"pos {a} {b} {-n if not st.grid else -round(n / st.grid) * st.grid};") if st.signs else None
-    u.features.text = "feature kern {\n" + "\n".join(rules) + "\n} kern;"
+    low_ = " ".join([k for k in u.keys() if k.endswith(".sc")] + ["germandbls"])      # the colon goes down to the base line after small caps
+    calt = f"feature calt {{\n@sc = [{low_}];\nsub @sc colon' by colon.low;\nsub @sc space colon' by colon.low;\n}} calt;\n" if st.signs else ""
+    u.features.text = calt + "feature kern {\n" + "\n".join(rules) + "\n} kern;"
     f = ufo2ft.compileTTF(u, removeOverlaps=False)
     # Tells every renderer to draw the outlines as they are. Without instructions FreeType (Pillow, most e-ink software) moves the
     # strokes by its own guess; it also does so when this table is 7 bytes or shorter, hence the two idle steps at the end.

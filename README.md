@@ -36,6 +36,7 @@ h1 { font-family: "BLUMEN Sans", sans-serif; }
 - 0 has straight sides and a small slanted dash, so it cannot be taken for the letter O.
 - Small letters are small caps with nearly the full stroke. ß becomes SS.
 - The signs follow the letters and numbers: ? has the bow of the S, % and ° sit on the lines of the 8, dashes have equal space on both sides.
+- The colon stands in the middle of numbers and capitals, for times such as 12:15. After small caps it sits on the baseline.
 - Spacing is computed for every pair of letters.
 
 ## E-ink
